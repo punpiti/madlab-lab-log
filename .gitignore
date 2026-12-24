@@ -1,0 +1,4 @@
+config.json
+snapshots/
+*.csv
+__pycache__/
