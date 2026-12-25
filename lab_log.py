@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Local helper for the lab-log skill. Standard library only; no network access.
 
-  lab_log.py setup <sheet link or ID> --me <name>   save settings on this computer
+  lab_log.py setup <sheet link or ID> --me <name> --email <address>
+                                                    save settings on this computer
+  lab_log.py email <address>                        add or change the email only
   lab_log.py config                                 show settings
   lab_log.py snapshot [--allow-fewer]               save the sheet as CSV
 
@@ -24,14 +26,25 @@ def load():
     return json.loads(CONFIG.read_text(encoding="utf-8"))
 
 
+def save(cfg):
+    HOME.mkdir(mode=0o700, exist_ok=True)
+    CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("saved", CONFIG)
+
+
+def valid_email(s):
+    s = s.strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", s):
+        raise argparse.ArgumentTypeError("not an email address")
+    return s
+
+
 def setup(a):
     m = re.search(r"/spreadsheets/d/([\w-]+)", a.sheet)
     sheet = m.group(1) if m else a.sheet.strip()
     if not re.fullmatch(r"[\w-]{30,}", sheet):
         sys.exit("That is not a Google Sheets link or ID")
-    HOME.mkdir(mode=0o700, exist_ok=True)
-    CONFIG.write_text(json.dumps({"spreadsheet_id": sheet, "me": a.me}, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("saved", CONFIG)
+    save({"spreadsheet_id": sheet, "me": a.me, "email": a.email})
 
 
 def read_tabs(sheet, max_age):
@@ -77,7 +90,7 @@ def read_tabs(sheet, max_age):
 def snapshot(a):
     tabs = read_tabs(load()["spreadsheet_id"], a.max_age)
     if not tabs.get("Log"):
-        sys.exit(f"No read of Log!A1:I2000 in the last {a.max_age} minutes; read it again first")
+        sys.exit(f"No read of Log!A1:J2000 in the last {a.max_age} minutes; read it again first")
     old = OUT / "latest_Log.csv"
     if old.exists() and not a.allow_fewer:
         with open(old, encoding="utf-8-sig", newline="") as f:
@@ -105,6 +118,9 @@ def main():
     s = sub.add_parser("setup")
     s.add_argument("sheet")
     s.add_argument("--me", required=True)
+    s.add_argument("--email", required=True, type=valid_email)
+    s = sub.add_parser("email")
+    s.add_argument("email", type=valid_email)
     sub.add_parser("config")
     s = sub.add_parser("snapshot")
     s.add_argument("--allow-fewer", action="store_true")
@@ -112,6 +128,8 @@ def main():
     a = p.parse_args()
     if a.cmd == "setup":
         setup(a)
+    elif a.cmd == "email":
+        save({**load(), "email": a.email})
     elif a.cmd == "config":
         print(json.dumps(load(), ensure_ascii=False, indent=2))
     else:
