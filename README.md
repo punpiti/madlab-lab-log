@@ -41,11 +41,21 @@ git clone https://github.com/punpiti/madlab-lab-log.git "$HOME\.claude\skills\la
 
 ทุกครั้งที่จด Claude จะเก็บสำเนาชีตไว้ที่ `~/.madlab-lab-log/snapshots/` และจะหยุดเตือนถ้าจำนวนแถวลดลงจากครั้งก่อน สำเนานี้มีงานของทุกคน อย่าส่งต่อ
 
-**อัปเดต**
+**อัปเดต** แล้วเปิด Claude Code ใหม่
+
+macOS / Linux / WSL:
 
 ```bash
 git -C ~/.claude/skills/lab-log pull
 ```
+
+Windows (PowerShell):
+
+```powershell
+git -C "$HOME\.claude\skills\lab-log" pull
+```
+
+ถ้า skill เก่ากว่าเวอร์ชันขั้นต่ำในแท็บ `กติกา` Claude จะหยุดและบอกให้อัปเดตก่อนจด
 
 ## แบบ B: แชตใน claude.ai
 
