@@ -77,7 +77,7 @@ def read_tabs(sheet, max_age):
 def snapshot(a):
     tabs = read_tabs(load()["spreadsheet_id"], a.max_age)
     if not tabs.get("Log"):
-        sys.exit(f"No read of Log!A1:F2000 in the last {a.max_age} minutes; read it again first")
+        sys.exit(f"No read of Log!A1:I2000 in the last {a.max_age} minutes; read it again first")
     old = OUT / "latest_Log.csv"
     if old.exists() and not a.allow_fewer:
         with open(old, encoding="utf-8-sig", newline="") as f:
